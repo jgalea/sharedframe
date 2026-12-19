@@ -1,0 +1,21 @@
+[project]
+name = "sharedframe"
+version = "0.1.0"
+description = "Keep a Samsung The Frame TV's Art Mode in sync with an iCloud shared album."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Jean Galea" }]
+requires-python = ">=3.10"
+dependencies = [
+    "samsungtvws>=3.0.7",
+    "pillow>=10",
+    "requests>=2.31",
+    "zeroconf>=0.130",
+]
+
+[project.scripts]
+sharedframe = "sharedframe.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
