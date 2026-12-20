@@ -25,11 +25,12 @@ def resolve_tv(cfg: dict, log) -> str | None:
     def same_tv(device):
         return bool(device) and device.get("id") == cfg.get("tv_id")
 
-    if same_tv(tv.frame_info(cfg["tv"])):
+    if any(same_tv(tv.frame_info(cfg["tv"])) for _ in range(2)):
         return cfg["tv"]
     moved = [ip for ip, device in tv.find_frames().items() if same_tv(device)]
     if moved:
-        log(f"TV moved to {moved[0]}")
+        if moved[0] != cfg["tv"]:
+            log(f"TV moved to {moved[0]}")
         cfg["tv"] = moved[0]
         config.save_config(cfg)
         return moved[0]
