@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import requests
 
 _BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-_TOKEN = re.compile(r"^[A-Za-z0-9]{10,40}$")
+_TOKEN = re.compile(r"^[A-Za-z0-9_-]{10,200}$")
 _ASSET_HOST = re.compile(r"^[A-Za-z0-9.-]+\.icloud(-content)?\.com$")
 HEADERS = {"User-Agent": "sharedframe", "Content-Type": "text/plain", "Origin": "https://www.icloud.com"}
 
