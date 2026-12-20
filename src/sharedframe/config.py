@@ -13,6 +13,7 @@ CONFIG, STATE, TOKEN, LOG = HOME / "config.json", HOME / "state.json", HOME / "t
 DEFAULTS = {
     "album": "",
     "tv": "",
+    "tv_id": "",
     "slideshow_minutes": 15,
     "check_minutes": 10,
     "matte": "shadowbox_polar",

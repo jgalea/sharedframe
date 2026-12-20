@@ -19,31 +19,30 @@ def frame_info(ip: str) -> dict | None:
     return device if str(device.get("FrameTVSupport")).lower() == "true" else None
 
 
-def find_frames(seconds: float = 4) -> dict[str, str]:
-    """Frame TVs on the local network, as {ip: name}."""
+def find_frames(seconds: float = 6) -> dict[str, dict]:
+    """Frame TVs on the local network, as {ip: device info}."""
     from zeroconf import ServiceBrowser, Zeroconf
 
-    zc, found = Zeroconf(), {}
+    zc, names = Zeroconf(), set()
 
     class Listener:
         def add_service(self, zc, kind, name):
-            info = zc.get_service_info(kind, name, timeout=2000)
-            for addr in (info.addresses if info else []):
-                ip = socket.inet_ntoa(addr) if len(addr) == 4 else None
-                device = ip and frame_info(ip)
-                if device:
-                    found[ip] = device.get("name", "Samsung The Frame")
+            names.add((kind, name))
 
-        def update_service(self, *a):
-            pass
+        def update_service(self, zc, kind, name):
+            names.add((kind, name))
 
         def remove_service(self, *a):
             pass
 
     ServiceBrowser(zc, "_samsungmsf._tcp.local.", Listener())
     time.sleep(seconds)
+    ips = set()
+    for kind, name in names:
+        info = zc.get_service_info(kind, name, timeout=3000)
+        ips.update(socket.inet_ntoa(a) for a in (info.addresses if info else []) if len(a) == 4)
     zc.close()
-    return found
+    return {ip: d for ip in ips if (d := frame_info(ip))}
 
 
 def connect(ip: str, token_file: str):

@@ -17,18 +17,23 @@ def prepare(data: bytes) -> bytes:
 
 
 def resolve_tv(cfg: dict, log) -> str | None:
-    """The TV's IP: the saved one if it still answers, else a rediscovered one."""
-    if cfg["tv"] and tv.frame_info(cfg["tv"]):
+    """The TV's IP: the saved one if that TV still answers there, else wherever it moved.
+
+    Only the TV paired at setup counts: it is matched on its device id, never on
+    being the only Frame around.
+    """
+    def same_tv(device):
+        return bool(device) and device.get("id") == cfg.get("tv_id")
+
+    if same_tv(tv.frame_info(cfg["tv"])):
         return cfg["tv"]
-    frames = tv.find_frames()
-    if len(frames) == 1:
-        ip = next(iter(frames))
-        if ip != cfg["tv"]:
-            log(f"TV found at {ip}")
-            cfg["tv"] = ip
-            config.save_config(cfg)
-        return ip
-    log("TV not reachable (off, or on another network)" if not frames else f"several Frame TVs found: {frames}")
+    moved = [ip for ip, device in tv.find_frames().items() if same_tv(device)]
+    if moved:
+        log(f"TV moved to {moved[0]}")
+        cfg["tv"] = moved[0]
+        config.save_config(cfg)
+        return moved[0]
+    log("TV not reachable (off, or on another network)")
     return None
 
 

@@ -20,12 +20,14 @@ def cmd_setup(a) -> None:
         print("Looking for the TV...")
         frames = tv.find_frames()
         if len(frames) != 1:
+            names = {ip: d.get("name") for ip, d in frames.items()}
             sys.exit("No Frame TV found on this network." if not frames
-                     else f"Several Frame TVs found, pick one with --tv: {frames}")
+                     else f"Several Frame TVs found, pick one with --tv: {names}")
         cfg["tv"] = next(iter(frames))
     info = tv.frame_info(cfg["tv"])
     if not info:
         sys.exit(f"No Samsung The Frame answering at {cfg['tv']}")
+    cfg["tv_id"] = info.get("id")
     print(f"TV: {info.get('name')} at {cfg['tv']}")
     print("Connecting. If the TV asks to allow 'sharedframe', press Allow on the remote.")
     tv.connect(cfg["tv"], str(config.TOKEN)).get_artmode()
